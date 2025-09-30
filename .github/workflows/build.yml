@@ -26,10 +26,12 @@ jobs:
         CGO_ENABLED: 0
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: download-windows
         path: download.exe
+        if-no-files-found: error
+        compression-level: 6
 
   release:
     needs: build
@@ -38,14 +40,15 @@ jobs:
     
     steps:
     - name: Download all artifacts
-      uses: actions/download-artifact@v3
+      uses: actions/download-artifact@v4
       with:
+        name: download-windows
         path: ./artifacts
 
     - name: Create Release
       uses: softprops/action-gh-release@v1
       with:
-        files: ./artifacts/*/download.exe
+        files: ./artifacts/download.exe
         generate_release_notes: true
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
